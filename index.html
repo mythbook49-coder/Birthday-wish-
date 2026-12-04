@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
+<title>Birthday Card Maker</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sriracha&family=Titan+One&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;background:#feecea;font-family:"Sriracha","Hind Siliguri",sans-serif;color:#333}
+  #stage{position:absolute;top:0;left:0;width:340px;padding:14px 16px;transform-origin:0 0;display:flex;flex-direction:column;justify-content:center}
+  .view{display:flex;flex-direction:column}
+  .view[hidden]{display:none}
+
+  .t1{font:400 28px/1.1 "Titan One",cursive;color:#FF7882;text-shadow:2px 2px 0 #333;text-align:center}
+  .sub{text-align:center;font-size:14px;margin:3px 0 8px}
+  label,.fl{display:block;font-size:13px;margin:0 0 2px}
+  input,textarea{width:100%;height:34px;padding:0 10px;border:2px solid #333;border-radius:10px;background:#fff;font:16px "Sriracha","Hind Siliguri",sans-serif;color:#333;outline:none;-webkit-appearance:none;appearance:none}
+  input[type=date]{display:block;min-height:34px}
+  textarea{height:58px;padding:6px 10px;resize:none;display:block}
+  input:focus,textarea:focus{box-shadow:0 0 0 3px rgba(255,120,130,.45)}
+  .row{display:flex;gap:8px}
+  .row>div{flex:1;min-width:0}
+  .row>.c2{flex:2}
+  .fd{margin-bottom:7px}
+
+  .themes{display:flex;gap:8px;margin-bottom:8px}
+  .themes label{flex:1;margin:0;cursor:pointer}
+  .themes input{display:none}
+  .themes span{height:48px;border:2px solid #333;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;line-height:1.1;text-align:center}
+  .themes svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .themes input:checked+span{box-shadow:0 0 0 3px #FF7882;transform:scale(1.03)}
+
+  .photo{display:flex;align-items:center;gap:8px;height:34px;margin:0 0 6px;padding:0 10px;border:2px dashed #333;border-radius:10px;background:#fff;font-size:14px;cursor:pointer}
+  .photo img{display:none;width:22px;height:22px;border-radius:50%;object-fit:cover;border:2px solid #333}
+  #status{height:18px;line-height:18px;text-align:center;font-size:13px}
+  #status.err{color:#b3261e}
+  #go{height:44px;margin-top:2px;border:3px solid #333;border-radius:50px;background:#FF7882;color:#fff;font:19px "Sriracha",cursive;box-shadow:0 4px 0 #333;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  #go:active{transform:translateY(3px);box-shadow:0 1px 0 #333}
+  #go:disabled{opacity:.6}
+
+  #resultView{align-items:center;text-align:center;gap:12px}
+  .ring{width:58px;height:58px;border-radius:50%;background:#ffd9dc;border:3px solid #333;display:flex;align-items:center;justify-content:center;color:#FF7882;font-size:28px}
+  .rt{font-size:25px;color:#FF7882;line-height:1.1}
+  .rs{font-size:14px;margin-top:2px}
+  .lk{width:100%;height:40px;border:2px solid #333;border-radius:12px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:13px;text-align:left}
+  .lk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .open{width:100%;height:42px;border-radius:12px;background:#222;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:15px}
+  .shl{width:100%;text-align:left;font-size:13px;margin-bottom:-4px}
+  .sh{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 6px;width:100%}
+  .tl{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:5px;font:13px "Sriracha",sans-serif;color:#333;text-decoration:none;cursor:pointer}
+  .ic{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px}
+  .ic b{font:400 15px "Sriracha",sans-serif}
+  .again{background:none;border:0;font:14px "Sriracha",sans-serif;color:#333;text-decoration:underline;cursor:pointer;display:flex;align-items:center;gap:6px}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div class="view" id="formView">
+    <div class="t1">Birthday Card</div>
+    <div class="sub">Make your own card and share the link</div>
+
+    <span class="fl">Choose a theme</span>
+    <div class="themes">
+      <label><input type="radio" name="theme" value="balloon" checked><span style="background:#ffd9dc">
+        <svg viewBox="0 0 24 24"><path d="M12 3c-3.3 0-5.5 2.6-5.5 5.8 0 3.2 2.4 6 5.5 6.2 3.1-.2 5.5-3 5.5-6.2C17.5 5.6 15.3 3 12 3z"/><path d="M12 15l-1 2h2z"/><path d="M12 17c0 2-1.5 2.5-1.5 4"/></svg>Balloons</span></label>
+      <label><input type="radio" name="theme" value="night"><span style="background:#1c2547;color:#fff">
+        <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Night sky</span></label>
+      <label><input type="radio" name="theme" value="floral"><span style="background:#e4f4dc">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/></svg>Flowers</span></label>
+    </div>
+
+    <div class="row fd">
+      <div class="c2"><label for="name">Name *</label><input id="name" maxlength="40" placeholder="Elma" autocomplete="off"></div>
+      <div><label for="age">Age</label><input id="age" type="number" inputmode="numeric" min="1" max="120" placeholder="21"></div>
+    </div>
+    <div class="fd"><label for="date">Birthday date *</label><input id="date" type="date"></div>
+    <div class="fd"><label for="from">From</label><input id="from" maxlength="40" placeholder="Your name" autocomplete="off"></div>
+    <div class="fd"><label for="msg">Message *</label><textarea id="msg" maxlength="400" placeholder="Happy birthday! ..."></textarea></div>
+
+    <label class="photo" for="photo"><img id="thumb" alt=""><i class="fa-regular fa-image" id="phIcon"></i><span id="phTxt">Add a photo</span></label>
+    <input id="photo" type="file" accept="image/*" hidden>
+
+    <div id="status"></div>
+    <button id="go" type="button"><i class="fa-solid fa-link"></i><span>Create link</span></button>
+  </div>
+
+  <div class="view" id="resultView" hidden>
+    <div class="ring"><i class="fa-solid fa-check"></i></div>
+    <div>
+      <div class="rt">Your card is ready</div>
+      <div class="rs">Share this link with <span id="rName"></span></div>
+    </div>
+    <div class="lk"><i class="fa-solid fa-link"></i><span id="link"></span></div>
+    <a class="open" id="open" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i>Open card</a>
+    <div class="shl">Share with</div>
+    <div class="sh">
+      <button class="tl" id="copy" type="button"><span class="ic" style="background:#2b3a55"><i class="fa-regular fa-copy"></i></span><span class="lab">Copy</span></button>
+      <a class="tl" id="wa" target="_blank" rel="noopener"><span class="ic" style="background:#25D366"><i class="fa-brands fa-whatsapp"></i></span><span class="lab">WhatsApp</span></a>
+      <button class="tl" id="ms" type="button"><span class="ic" style="background:#0084ff"><i class="fa-brands fa-facebook-messenger"></i></span><span class="lab">Messenger</span></button>
+      <a class="tl" id="tg" target="_blank" rel="noopener"><span class="ic" style="background:#229ED9"><i class="fa-brands fa-telegram"></i></span><span class="lab">Telegram</span></a>
+      <button class="tl" id="imo" type="button"><span class="ic" style="background:#1e78f0"><b>imo</b></span><span class="lab">imo</span></button>
+      <button class="tl" id="tt" type="button"><span class="ic" style="background:#111"><i class="fa-brands fa-tiktok"></i></span><span class="lab">TikTok</span></button>
+    </div>
+    <button class="again" id="again" type="button"><i class="fa-solid fa-plus"></i>Make another card</button>
+  </div>
+
+</div>
+
+<script>
+/* Fits the page to any screen (no scroll) and blocks zoom. */
+(function () {
+  var st = document.getElementById("stage");
+  function fit() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var s = Math.min(vw / 340, vh / 570, 1.5);
+    st.style.transform = "scale(" + s + ")";
+    st.style.height = (vh / s) + "px";
+    st.style.left = ((vw - 340 * s) / 2) + "px";
+  }
+  window.addEventListener("resize", fit);
+  window.addEventListener("orientationchange", fit);
+  fit();
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function (e) {
+    document.addEventListener(e, function (ev) { ev.preventDefault(); });
+  });
+  document.addEventListener("touchmove", function (ev) { if (ev.touches.length > 1) ev.preventDefault(); }, { passive: false });
+  document.addEventListener("wheel", function (ev) { if (ev.ctrlKey) ev.preventDefault(); }, { passive: false });
+  document.addEventListener("keydown", function (ev) {
+    if ((ev.ctrlKey || ev.metaKey) && ["+", "-", "=", "_", "0"].indexOf(ev.key) > -1) ev.preventDefault();
+  });
+})();
+</script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  // Note: this key is visible to anyone who views the page source.
+  const IMGBB_KEY = "924fc39f7c537284049b6ec409e90a52";
+  const db = getFirestore(initializeApp({
+    apiKey: "AIzaSyAPB05mbJKj2JX5PHVrQp_ryR6Bs4woZ10",
+    authDomain: "birthday-64dc2.firebaseapp.com",
+    projectId: "birthday-64dc2",
+    storageBucket: "birthday-64dc2.firebasestorage.app",
+    messagingSenderId: "244171434230",
+    appId: "1:244171434230:web:88e141fd8cf30f614ee4d7"
+  }));
+
+  const $ = id => document.getElementById(id);
+  const say = (t, bad) => { $("status").textContent = t; $("status").className = bad ? "err" : ""; };
+
+  $("photo").addEventListener("change", e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    $("thumb").src = URL.createObjectURL(f);
+    $("thumb").style.display = "block";
+    $("phIcon").style.display = "none";
+    $("phTxt").textContent = "Photo added";
+  });
+
+  // shrink photo (max 800px, JPEG) so upload and page load stay fast
+  function shrink(file) {
+    return new Promise((ok, no) => {
+      const img = new Image();
+      img.onload = () => {
+        const r = Math.min(1, 800 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+        c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(b => b ? ok(b) : no(), "image/jpeg", 0.85);
+      };
+      img.onerror = no; img.src = URL.createObjectURL(file);
+    });
+  }
+
+  function oldCopy(t) {
+    return new Promise((ok, no) => {
+      const ta = document.createElement("textarea");
+      ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? ok() : no(); } catch (e) { no(); }
+      ta.remove();
+    });
+  }
+  function copyText(t) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).catch(() => oldCopy(t));
+    return oldCopy(t);
+  }
+  function flash(btn, text) {
+    const lab = btn.querySelector(".lab"), old = lab.dataset.old || lab.textContent;
+    lab.dataset.old = old; lab.textContent = text;
+    clearTimeout(btn._t); btn._t = setTimeout(() => { lab.textContent = old; }, 1500);
+  }
+
+  let current = { url: "", name: "" };
+
+  $("go").addEventListener("click", async () => {
+    const name = $("name").value.trim(), msg = $("msg").value.trim(), dv = $("date").value, file = $("photo").files[0];
+    if (!name || !msg || !dv) return say("Enter a name, date, and message", true);
+    if (file && file.size > 10 * 1024 * 1024) return say("Photo must be under 10 MB", true);
+    $("go").disabled = true; say("");
+    try {
+      let photo = "";
+      if (file) {
+        say("Uploading photo...");
+        const fd = new FormData(); fd.append("image", await shrink(file), "photo.jpg");
+        const r = await (await fetch("https://api.imgbb.com/1/upload?key=" + IMGBB_KEY, { method: "POST", body: fd })).json();
+        if (!r.success) throw new Error("imgbb");
+        photo = r.data.url;
+      }
+      say("Saving card...");
+      const date = new Date(dv + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+      const ref = await addDoc(collection(db, "cards"), {
+        name, age: $("age").value ? String($("age").value) : "", from: $("from").value.trim(), date, msg, photo,
+        theme: document.querySelector('input[name=theme]:checked').value, createdAt: serverTimestamp()
+      });
+      const url = new URL("birthday.html?id=" + ref.id, location.href).href;
+      current = { url, name };
+      $("rName").textContent = name;
+      $("link").textContent = url;
+      $("open").href = url;
+      $("wa").href = "https://wa.me/?text=" + encodeURIComponent("A birthday card for " + name + ": " + url);
+      $("tg").href = "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent("A birthday card for " + name);
+      $("formView").hidden = true; $("resultView").hidden = false;
+      say("");
+    } catch (e) { say("Something went wrong. Try again.", true); }
+    $("go").disabled = false;
+  });
+
+  $("copy").addEventListener("click", () => {
+    copyText(current.url).then(() => flash($("copy"), "Copied"), () => flash($("copy"), "Failed"));
+  });
+  $("ms").addEventListener("click", () => {
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      location.href = "fb-messenger://share/?link=" + encodeURIComponent(current.url);
+    } else {
+      copyText(current.url).then(() => flash($("ms"), "Copied"), () => {});
+    }
+  });
+  function nativeShare(btn) {
+    if (navigator.share) {
+      navigator.share({ title: "Birthday card", text: "A birthday card for " + current.name + ":", url: current.url }).catch(() => {});
+    } else {
+      copyText(current.url).then(() => flash(btn, "Copied"), () => {});
+    }
+  }
+  $("imo").addEventListener("click", () => nativeShare($("imo")));
+  $("tt").addEventListener("click", () => nativeShare($("tt")));
+
+  $("again").addEventListener("click", () => {
+    ["name", "age", "date", "from", "msg"].forEach(i => { $(i).value = ""; });
+    $("photo").value = "";
+    $("thumb").style.display = "none"; $("phIcon").style.display = ""; $("phTxt").textContent = "Add a photo";
+    document.querySelector('input[name=theme][value=balloon]').checked = true;
+    $("resultView").hidden = true; $("formView").hidden = false;
+  });
+</script>
+</body>
+</html>
